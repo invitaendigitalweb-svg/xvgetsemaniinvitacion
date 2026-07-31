@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invitación - Getsemani Mis XV Años</title>
+    
+    <!-- Etiquetas para la miniatura de WhatsApp -->
+    <meta property="og:title" content="Mis XV Años - Getsemani">
+    <meta property="og:description" content="¡Estás invitado a celebrar este momento especial! Haz clic para ver la invitación.">
+    <meta property="og:image" content="https://invitaendigitalweb-svg.github.io/xvgetsemani/portada.jpg">
+    <meta property="og:url" content="https://invitaendigitalweb-svg.github.io/xvgetsemani/">
+    <meta property="og:type" content="website">
+    
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            min-height: 100%;
+            background-color: #000;
+            font-family: sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Pantalla inicial (foto) */
+        #screen-foto {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            z-index: 10;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #screen-foto img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Contenedor central unificado para que todas tengan el mismo ancho exacto */
+        #invitacion-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease;
+            display: flex;
+            flex-direction: column;
+            background-color: #000;
+        }
+
+        .section-img {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            line-height: 0;
+            font-size: 0;
+        }
+
+        .section-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Animación de entrada y salida con Zoom suave y bidireccional */
+        .zoom-reveal {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: opacity, transform;
+        }
+
+        .zoom-reveal.revealed {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Contenedor especial para la sección de ceremonia con botones flotantes exactos */
+        .section-ceremonia {
+            position: relative;
+            width: 100%;
+            line-height: 0;
+            font-size: 0;
+        }
+
+        .section-ceremonia img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Estilo general para los botones de ubicación (más gruesos: mayor padding vertical y borde visible) */
+        .btn-ubicacion {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 14px 26px;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 30px;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        .btn-ubicacion:hover {
+            background-color: #222222;
+            border-color: #ffffff;
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .btn-ceremonia {
+            top: 35%;
+        }
+
+        .btn-baile {
+            top: 90%;
+        }
+
+        /* Contenedor especial para la sección del contador (Fondo Blanco, Letra Negra) - Sin zoom */
+        .section-contador {
+            width: 100%;
+            background-color: #ffffff;
+            font-family: 'Cinzel', serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            color: #000000;
+        }
+
+        .contador {
+            text-align: center;
+        }
+
+        .tiempo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bloque {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px;
+        }
+
+        .bloque span {
+            display: block;
+            font-size: 26px;
+            font-weight: 400;
+            line-height: 1;
+            color: #000000;
+        }
+
+        .label {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 8px;
+            color: #000000;
+            opacity: .8;
+        }
+
+        .bloque:not(:last-child){
+            border-right: 1px solid rgba(0,0,0,.25);
+        }
+
+        .final {
+            display: none;
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: #000000;
+            text-align: center;
+        }
+
+        /* Estilos integrados para el carrusel sin espacios */
+        .section-slider {
+            width: 100%;
+            background-color: #000;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 0;
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            max-width: 500px;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .slider-container img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        .slider-container img.active {
+            opacity: 1;
+        }
+
+        /* Sección del Formulario de Confirmación (Fondo Blanco adaptado) - Sin zoom */
+        .section-rsvp {
+            width: 100%;
+            background-color: #ffffff;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .rsvp-wrapper {
+            width: 100%;
+            max-width: 350px;
+            margin: auto;
+            color: #333333;
+        }
+
+        .rsvp-wrapper label.titulo {
+            display: block;
+            margin-top: 20px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #000000;
+            letter-spacing: 1px;
+        }
+
+        .rsvp-wrapper input[type="text"], .rsvp-wrapper textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 5px;
+        }
+
+        .rsvp-wrapper .opciones {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rsvp-wrapper .opcion-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+        }
+
+        .rsvp-wrapper .opcion-item input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: #000000;
+        }
+
+        .rsvp-wrapper button {
+            background-color: #000000;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 25px;
+            font-size: 15px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .rsvp-wrapper button:hover {
+            filter: brightness(1.1);
+        }
+
+        .rsvp-wrapper button.cargando {
+            background-color: #E0E5E9 !important;
+            color: #000000 !important;
+            cursor: not-allowed;
+        }
+
+        .rsvp-wrapper #exito {
+            display: none;
+            text-align: center;
+            padding: 30px 5px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .rsvp-wrapper #exito h3 {
+            color: #000000;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        /* Clases de transición */
+        .hidden {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none;
+        }
+
+        .visible {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        /* Botón de música flotante */
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #000000;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #music-control.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #music-control:hover {
+            transform: scale(1.1);
+            background-color: #1a1a1a;
+        }
+
+        #music-control svg {
+            width: 24px;
+            height: 24px;
+            fill: #ffffff;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .playing {
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla Inicial -->
+    <div id="screen-foto" onclick="abrirInvitacion()">
+        <img src="foto.jpg" alt="Portada de Presentación">
+    </div>
+
+    <!-- Contenido de la invitación que se desplaza hacia abajo -->
+    <div id="invitacion-container">
+        <!-- 1. Portada -->
+        <div class="section-img zoom-reveal">
+            <img src="portada.jpg" alt="Portada de la Invitación">
+        </div>
+
+        <!-- 2. Sección Padres -->
+        <div class="section-img zoom-reveal">
+            <img src="padres.jpg" alt="Nuestros Padres">
+        </div>
+
+        <!-- 3. Sección Frase -->
+        <div class="section-img zoom-reveal">
+            <img src="frase.jpg" alt="Frase Especial">
+        </div>
+
+        <!-- 4. Sección Contador Regresivo (Sin zoom) -->
+        <div class="section-contador">
+            <div class="contador" id="contador">
+                <div class="tiempo">
+                    <div class="bloque">
+                        <span id="dias">000</span>
+                        <div class="label">DÍAS</div>
+                    </div>
+                    <div class="bloque">
+                        <span id="horas">00</span>
+                        <div class="label">HORAS</div>
+                    </div>
+                    <div class="bloque">
+                        <span id="minutos">00</span>
+                        <div class="label">MINUTOS</div>
+                    </div>
+                    <div class="bloque">
+                        <span id="segundos">00</span>
+                        <div class="label">SEGUNDOS</div>
+                    </div>
+                </div>
+            </div>
+            <div class="final" id="final">
+                ✨ ¡Hoy es el gran día! ✨
+            </div>
+        </div>
+
+        <!-- 5. Sección Ceremonia y Baile con Botones de Ubicación Integrados -->
+        <div class="section-ceremonia zoom-reveal">
+            <img src="ceremonia.jpg" alt="Ceremonia y Recepción">
+            
+            <!-- Botón Ubicación Ceremonia -->
+            <a href="https://www.google.com/maps/place/Sacred+Heart+Catholic+Church/@37.2655472,-107.8771812,779m/data=!3m2!1e3!4b1!4m6!3m5!1s0x873c02bc8c604eef:0x7f41d167d98a57ef!8m2!3d37.2655472!4d-107.8771812!16s%2Fg%2F1tcx_9fj?entry=ttu&g_ep=EgoyMDI2MDcyOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-ubicacion btn-ceremonia">VER UBICACIÓN</a>
+            
+            <!-- Botón Ubicación Baile -->
+            <a href="https://www.google.com/maps/place/La+Plata+County+Fairgrounds/@37.2924144,-107.8724331,1557m/data=!3m2!1e3!4b1!4m6!3m5!1s0x873ea8110b586b6f:0x3c28c7d83064aa76!8m2!3d37.2924144!4d-107.8724331!16s%2Fg%2F11c52bp382?entry=ttu&g_ep=EgoyMDI2MDcyOC4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-ubicacion btn-baile">VER UBICACIÓN</a>
+        </div>
+
+        <!-- 6. Sección Galeria.jpg -->
+        <div class="section-img zoom-reveal">
+            <img src="galeria.jpg" alt="Galería de Fotos">
+        </div>
+
+        <!-- 7. Sección Carrusel de Fotos -->
+        <div class="section-slider zoom-reveal">
+            <div class="slider-container">
+                <img src="https://i.imgur.com/7zP1yu7.jpeg" class="active" alt="Foto carrusel 1">
+                <img src="https://i.imgur.com/su6KyBq.jpeg" alt="Foto carrusel 2">
+                <img src="https://i.imgur.com/FuvEdVS.jpeg" alt="Foto carrusel 3">
+                <img src="https://i.imgur.com/wxzyfbh.jpeg" alt="Foto carrusel 4">
+                <img src="https://i.imgur.com/yhCipVC.jpeg" alt="Foto carrusel 5">
+            </div>
+        </div>
+
+        <!-- 8. Sección Vestimenta -->
+        <div class="section-img zoom-reveal">
+            <img src="vestimenta.jpg" alt="Código de Vestimenta">
+        </div>
+
+        <!-- 9. Sección Regalos -->
+        <div class="section-img zoom-reveal">
+            <img src="regalos.jpg" alt="Lluvia de Sobres / Regalos">
+        </div>
+
+        <!-- 10. Sección Foto de Confirmación -->
+        <div class="section-img zoom-reveal">
+            <img src="confirmacion.jpg" alt="Confirmación de Asistencia">
+        </div>
+
+        <!-- 11. Sección Formulario de Confirmación Integrado (Sin zoom) -->
+        <div class="section-rsvp">
+            <div class="rsvp-wrapper">
+                <div id="formContent">
+                    <form id="rsvpForm">
+                        <label class="titulo">Nombre</label>
+                        <input type="text" name="nombre" placeholder="Nombre completo" required>
+
+                        <label class="titulo">Respuesta</label>
+                        <div class="opciones">
+                            <label class="opcion-item">
+                                <input type="radio" name="asistencia" value="Será un placer asistir" checked> Será un placer asistir
+                            </label>
+                            <label class="opcion-item">
+                                <input type="radio" name="asistencia" value="Lo siento, no podré asistir"> Lo siento, no podré asistir
+                            </label>
+                        </div>
+
+                        <label class="titulo">Mensaje o dedicatoria (Opcional)</label>
+                        <textarea name="mensaje" rows="4" placeholder="Escribe aquí..."></textarea>
+
+                        <button type="submit" id="btn">ENVIAR</button>
+                    </form>
+                </div>
+
+                <div id="exito">
+                    <h3>¡Muchas gracias!<br>Tu respuesta ha sido enviada.</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12. Sección Imagen Final (final.jpg) -->
+        <div class="section-img zoom-reveal">
+            <img src="final.jpg" alt="Imagen Final">
+        </div>
+    </div>
+
+    <!-- Botón de Música Flotante -->
+    <div id="music-control" onclick="toggleMusica()" title="Reproducir / Pausar Música">
+        <svg id="icon-speaker" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+    </div>
+
+    <!-- Elemento de audio -->
+    <audio id="background-music" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+        <source src="cancion.wav" type="audio/wav">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        const screenFoto = document.getElementById('screen-foto');
+        const invitacionContainer = document.getElementById('invitacion-container');
+        const musicControl = document.getElementById('music-control');
+        const backgroundMusic = document.getElementById('background-music');
+        const iconSpeaker = document.getElementById('icon-speaker');
+
+        const speakerOnSVG = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+        const speakerOffSVG = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C22.63 14.85 23 13.47 23 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
+
+        function abrirInvitacion() {
+            screenFoto.classList.add('hidden');
+            invitacionContainer.classList.add('visible');
+            musicControl.classList.add('active');
+
+            backgroundMusic.play().then(() => {
+                musicControl.classList.add('playing');
+                iconSpeaker.innerHTML = speakerOnSVG;
+            }).catch(error => {
+                console.log("Autoplay bloqueado por el navegador, usa el botón de la esquina para iniciar la música.", error);
+            });
+        }
+
+        function toggleMusica() {
+            if (backgroundMusic.paused) {
+                backgroundMusic.play();
+                musicControl.classList.add('playing');
+                iconSpeaker.innerHTML = speakerOnSVG;
+            } else {
+                backgroundMusic.pause();
+                musicControl.classList.remove('playing');
+                iconSpeaker.innerHTML = speakerOffSVG;
+            }
+        }
+
+        // FECHA DEL EVENTO: 22 DE AGOSTO DE 2026 A LAS 12:00 PM (12:00)
+        const fechaEvento = new Date(2026, 7, 22, 12, 0, 0);
+
+        const diasEl = document.getElementById("dias");
+        const horasEl = document.getElementById("horas");
+        const minutosEl = document.getElementById("minutos");
+        const segundosEl = document.getElementById("segundos");
+
+        const contador = document.getElementById("contador");
+        const final = document.getElementById("final");
+
+        function actualizarContador(){
+            const ahora = new Date().getTime();
+            const diferencia = fechaEvento - ahora;
+
+            if(diferencia <= 0){
+                contador.style.display = "none";
+                final.style.display = "block";
+                return;
+            }
+
+            const dias = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferencia / (1000 * 60 * 60)) % 24);
+            const minutos = Math.floor((diferencia / (1000 * 60)) % 60);
+            const segundos = Math.floor((diferencia / 1000) % 60);
+
+            diasEl.textContent = dias;
+            horasEl.textContent = horas.toString().padStart(2,"0");
+            minutosEl.textContent = minutos.toString().padStart(2,"0");
+            segundosEl.textContent = segundos.toString().padStart(2,"0");
+        }
+
+        setInterval(actualizarContador, 1000);
+        actualizarContador();
+
+        // Script del carrusel de fotos
+        const images = document.querySelectorAll('.slider-container img');
+        let current = 0;
+
+        setInterval(() => {
+            images[current].classList.remove('active');
+            current = (current + 1) % images.length;
+            images[current].classList.add('active');
+        }, 3000);
+
+        // Script del Formulario RSVP (Google Sheets)
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzGvp5F55O321lEBc2R-jNr16_Tj1iJYClBg04uzGmBMU8lD0UlTJlyWJajx5NiQAhZFg/exec';
+        const form = document.getElementById('rsvpForm');
+        const btn = document.getElementById('btn');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            btn.disabled = true;
+            btn.innerText = 'Enviando...';
+            btn.classList.add('cargando');
+
+            fetch(scriptURL, { 
+                method: 'POST', 
+                body: new FormData(form), 
+                mode: 'no-cors' 
+            })
+            .then(() => {
+                document.getElementById('formContent').style.display = 'none';
+                document.getElementById('exito').style.display = 'block';
+            })
+            .catch(error => {
+                alert('Error al enviar.');
+                btn.disabled = false;
+                btn.innerText = 'ENVIAR';
+                btn.classList.remove('cargando');
+            });
+        });
+
+        // Intersection Observer bidireccional suave con zoom para el resto
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                } else {
+                    entry.target.classList.remove('revealed');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.zoom-reveal').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
